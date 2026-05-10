@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk Arcade Game</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: #0a0a0a;
+        }
+        canvas {
+            display: block;
+            background: linear-gradient(0deg, #000428, #004e92);
+        }
+        .score {
+            position: absolute;
+            color: #00ffcc;
+            font-size: 24px;
+            top: 10px;
+            left: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="score" id="score">Score: 0</div>
+    <canvas id="gameCanvas"></canvas>
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        let score = 0;
+        let isGameOver = false;
+        let player = { x: 50, y: canvas.height - 60, width: 50, height: 50, dy: 0, gravity: 1, jumpPower: -15 };
+        let obstacles = [];
+
+        function gameLoop() {
+            if (isGameOver) return;
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            player.dy += player.gravity;
+            player.y += player.dy;
+
+            if (player.y + player.height >= canvas.height) {
+                player.y = canvas.height - player.height;
+                player.dy = 0;
+            }
+
+            if (Math.random() < 0.02) {
+                let obstacle = { x: canvas.width, y: canvas.height - 60, width: 30, height: 60 };
+                obstacles.push(obstacle);
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                obstacles[i].x -= 5;
+                ctx.fillStyle = '#ff005c';
+                ctx.fillRect(obstacles[i].x, obstacles[i].y, obstacles[i].width, obstacles[i].height);
+
+                if (obstacles[i].x < player.x + player.width &&
+                    obstacles[i].x + obstacles[i].width > player.x &&
+                    obstacles[i].y < player.y + player.height &&
+                    obstacles[i].y + obstacles[i].height > player.y) {
+                    isGameOver = true;
+                }
+
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    score += 10;
+                }
+            }
+
+            ctx.fillStyle = '#00ffcc';
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            document.getElementById('score').innerText = 'Score: ' + score;
+            requestAnimationFrame(gameLoop);
+        }
+
+        window.addEventListener('keydown', (event) => {
+            if (event.code === 'Space' && player.y >= canvas.height - player.height) {
+                player.dy = player.jumpPower;
+            }
+        });
+
+        window.addEventListener('touchstart', () => {
+            if (player.y >= canvas.height - player.height) {
+                player.dy = player.jumpPower;
+            }
+        });
+
+        window.addEventListener('mousedown', () => {
+            if (player.y >= canvas.height - player.height) {
+                player.dy = player.jumpPower;
+            }
+        });
+
+        gameLoop();
+    </script>
+</body>
+</html>
